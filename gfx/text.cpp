@@ -56,7 +56,9 @@ void Text::init(int major, int minor) {
     if (!ok) {
         char buf[512];
         gGetProgramInfoLog(shaderProgram, 512, NULL, buf);
-        MessageBoxA(NULL, buf, "Shader link error", MB_OK);
+        LOG_ERROR << "着色器程序链接失败: " << buf;
+    } else {
+        LOG_INFO << "着色器编译链接成功: " << vertexSrc.size() << " bytes 顶点, " << fragmentSrc.size() << " bytes 片段";
     }
     gDeleteShader(vs);
     gDeleteShader(fs);
@@ -80,7 +82,7 @@ void Text::init(int major, int minor) {
     uModel = gGetUniformLocation(shaderProgram, "uModel");
 
     if (!atlas.init(L"Microsoft YaHei", 48)) {
-        MessageBoxA(NULL, "Font init failed", "Text", MB_OK);
+        LOG_ERROR << "字体图集初始化失败";
     }
     
 }
@@ -124,7 +126,17 @@ void Text::drawText(const char* text, Vec2 pos, Vec3 color, const float tracking
         float gridW = (gl && gl->advance > 0) ? 
                         (float)gl->advance * scale :
                         atlas.cellW * 0.5f * scale;
-        if (!gl || gl->w==0)     { penX += gridW + trackingS; continue; }   // 取不到就空过    // 空格/不可见只前进
+        if (!gl) {
+            static std::unordered_set<uint32_t> reported; // 只 warn 一次，避免日志刷屏
+            if (reported.insert(cp).second)  // 新码点，第一次遇到
+                LOG_WARN << "无法获取码点 " << std::hex << cp << std::dec << " 的字形";
+            penX += gridW + trackingS;
+            continue;
+        }
+        if (gl->w==0) { 
+            penX += gridW + trackingS; 
+            continue; 
+        }   // 空格/不可见只前进
 
         atlas.bindPage(gl->page);                          // 切到该字所属图集
         float gw = (float)gl->w * scale;

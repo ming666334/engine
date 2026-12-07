@@ -3,6 +3,7 @@
 #include "font.hpp"
 #include "tools.hpp"
 #include <sstream>
+#include <unordered_set>
 
 
 class Text

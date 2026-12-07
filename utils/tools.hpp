@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include "geometry.hpp"
+#include <string>
 
 namespace tools {
 
@@ -27,6 +28,11 @@ inline Vec2 snapToGrid(const Vec2& p, float g) {
     return Vec2(std::round(p.x / g) * g,
                 std::round(p.y / g) * g);
 }
+
+// errCode 用 uint32_t 而非 DWORD：公开头不引入 windows.h（e2b2a 约束）。
+// 传 0xFFFFFFFF（默认）表示"函数内部第一行取 GetLastError()"。
+std::string lastErrorString(std::uint32_t errCode = 0xFFFFFFFF);
+
 // —— 未来其他工具函数往这里加 ——
 // inline float clamp(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 // inline Vec2  lerp(Vec2 a, Vec2 b, float t) { return Vec2{ a.x+(b.x-a.x)*t, a.y+(b.y-a.y)*t }; }
